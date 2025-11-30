@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: url-shortener
+  namespace: url-shortener
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: url-shortener
+  template:
+    metadata:
+      labels:
+        app: url-shortener
+    spec:
+      nodeSelector:
+        role: app
+      containers:
+      - name: url-shortener
+        image: makenmohamed/url-shortener:latest
+        imagePullPolicy: Always
+        ports:
+          - containerPort: 3000
+        env:
+          - name: PORT
+            value: "3000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: url-shortener
+  namespace: url-shortener
+spec:
+  type: ClusterIP
+  selector:
+    app: url-shortener
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http
+
